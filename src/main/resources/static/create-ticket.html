@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Ticket | Smart Support</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-wrapper">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon">SS</span>
+            <div class="brand-text">
+                <h6>Smart Support</h6>
+                <small>Ticket Triage System</small>
+            </div>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="/index.html" class="sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a href="/create-ticket.html" class="sidebar-link active"><i class="bi bi-plus-circle"></i> Create Ticket</a></li>
+            <li><a href="/tickets.html" class="sidebar-link"><i class="bi bi-ticket-detailed"></i> All Tickets</a></li>
+            <li><a href="/reports.html" class="sidebar-link"><i class="bi bi-bar-chart-line"></i> Reports</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div><i class="bi bi-database me-1"></i> H2 Storage Active</div>
+            <a href="/h2-console" target="_blank" rel="noopener">Open H2 Console</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-secondary btn-sm mobile-menu-btn" id="sidebarToggle" type="button">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <div class="topbar-title">
+                    <h4>Create Support Ticket</h4>
+                    <p>Submit a customer request for automatic classification and department routing</p>
+                </div>
+            </div>
+            <a href="/tickets.html" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> View All Tickets
+            </a>
+        </header>
+
+        <div class="page-body">
+            <div class="row g-4">
+                <div class="col-12 col-lg-7">
+                    <div class="card-panel p-4">
+                        <h5 class="fw-bold mb-3">Ticket Submission Form</h5>
+                        <form id="createTicketForm" novalidate>
+                            <div class="mb-3">
+                                <label for="customerName" class="form-label fw-semibold">Customer Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="customerName" name="customerName"
+                                       placeholder="e.g., Aarav Sharma" required minlength="2" maxlength="100">
+                                <div class="invalid-feedback" id="customerNameError">Please enter the customer's name (at least 2 characters).</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="customerEmail" class="form-label fw-semibold">Customer Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="customerEmail" name="customerEmail"
+                                       placeholder="e.g., aarav@example.com" required maxlength="150">
+                                <div class="invalid-feedback" id="customerEmailError">Please enter a valid email address.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="subject" class="form-label fw-semibold">Ticket Subject <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="subject" name="subject"
+                                       placeholder="e.g., Urgent payment failure during checkout" required minlength="3" maxlength="200">
+                                <div class="invalid-feedback" id="subjectError">Please provide a ticket subject (at least 3 characters).</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="description" class="form-label fw-semibold">Ticket Description <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="description" name="description" rows="5"
+                                          placeholder="Describe the issue in detail so our system can classify it accurately..."
+                                          required minlength="5" maxlength="2000"></textarea>
+                                <div class="invalid-feedback" id="descriptionError">Please provide a description (at least 5 characters).</div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary px-4" id="submitTicketBtn">
+                                    <i class="bi bi-send me-1"></i> Submit Ticket
+                                </button>
+                                <button type="reset" class="btn btn-outline-secondary" id="resetFormBtn">Clear</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <!-- Result Summary Card (hidden until ticket created) -->
+                    <div class="card-panel p-4 mb-4 border-success d-none" id="createdTicketCard">
+                        <div class="d-flex align-items-center gap-2 text-success mb-3">
+                            <i class="bi bi-check-circle-fill fs-4"></i>
+                            <h5 class="mb-0 fw-bold">Ticket Created &amp; Classified</h5>
+                        </div>
+                        <dl class="row mb-3 small">
+                            <dt class="col-4 text-muted">Ticket ID</dt>
+                            <dd class="col-8 fw-bold font-monospace" id="resTicketId"></dd>
+
+                            <dt class="col-4 text-muted">Category</dt>
+                            <dd class="col-8" id="resCategory"></dd>
+
+                            <dt class="col-4 text-muted">Department</dt>
+                            <dd class="col-8 fw-semibold" id="resDepartment"></dd>
+
+                            <dt class="col-4 text-muted">Priority</dt>
+                            <dd class="col-8" id="resPriority"></dd>
+
+                            <dt class="col-4 text-muted">Status</dt>
+                            <dd class="col-8" id="resStatus"></dd>
+
+                            <dt class="col-4 text-muted">Created At</dt>
+                            <dd class="col-8" id="resCreatedAt"></dd>
+                        </dl>
+                        <div class="d-flex gap-2">
+                            <a href="#" class="btn btn-sm btn-primary" id="viewCreatedTicketLink">View Ticket Details</a>
+                            <a href="/tickets.html" class="btn btn-sm btn-outline-secondary">All Tickets</a>
+                        </div>
+                    </div>
+
+                    <!-- Auto-Triage Rules Guide -->
+                    <div class="card-panel p-4">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-cpu me-2 text-primary"></i>Automatic Triage Rules</h6>
+                        <p class="small text-muted mb-3">
+                            The backend analyzes both the <strong>Subject</strong> and <strong>Description</strong> to route every ticket:
+                        </p>
+                        <ul class="list-unstyled small mb-3">
+                            <li class="mb-2"><strong>Technical &rarr; Technical Support:</strong> bug, error, crash, exception, application, software</li>
+                            <li class="mb-2"><strong>Billing &rarr; Finance Support:</strong> payment, refund, invoice, money, transaction, charge</li>
+                            <li class="mb-2"><strong>Account &rarr; Account Support:</strong> login, password, account, profile, registration</li>
+                            <li class="mb-2"><strong>Service &rarr; Customer Service:</strong> delivery, network, connection, service, internet</li>
+                        </ul>
+                        <hr>
+                        <h6 class="fw-bold small mb-2">Priority Detection</h6>
+                        <ul class="list-unstyled small mb-0">
+                            <li class="mb-1"><span class="badge-pill priority-critical me-1">Critical</span> system down, complete outage, system crash</li>
+                            <li class="mb-1"><span class="badge-pill priority-high me-1">High</span> payment failure, cannot access, urgent</li>
+                            <li class="mb-1"><span class="badge-pill priority-medium me-1">Medium</span> service issue, connection problem (or default)</li>
+                            <li><span class="badge-pill priority-low me-1">Low</span> general enquiry, information request</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/create-ticket.js"></script>
+</body>
+</html>
